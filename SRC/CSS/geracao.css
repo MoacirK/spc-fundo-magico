@@ -1,0 +1,5 @@
+.demo-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:16px; }
+.demo-controls button, .demo-controls a { color:#fff; background:#ffffff0d; border:1px solid #ffffff33; border-radius:8px; padding:10px 14px; font:inherit; font-size:14px; cursor:pointer; text-decoration:none; }
+.demo-controls a[hidden] { display:none; }
+.form-group .btn-magic:disabled, .demo-controls button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+#generation-status { font-size:14px; color:#ffffffcc; margin-top:12px; }

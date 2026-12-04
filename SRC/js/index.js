@@ -7,78 +7,82 @@ document.addEventListener("DOMContentLoaded", function () {
     const botao = document.getElementById("generate-btn");
     const textoBotao = document.getElementById("btn-text");
     const status = document.getElementById("generation-status");
+    const exemploBotao = document.getElementById("example-btn");
+    const linkOnline = document.getElementById("live-link");
+    const hospedagemEstatica = location.hostname.endsWith(".github.io");
     let carregando = false;
+    let exemploAtual = 0;
+    if (hospedagemEstatica) {
+        linkOnline.hidden = false;
+        botao.disabled = true;
+        status.textContent = "A geração por IA está na Netlify. Abra a versão com IA ou teste um exemplo local.";
+    }
+    exemploBotao.addEventListener("click", function () {
+        if (carregando) return;
+        const exemplos = [
+            { html: '<div class="aurora"></div>', css: "body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 20% 25%, #16c7b0 0%, transparent 48%), radial-gradient(ellipse at 80% 65%, #713bf0 0%, transparent 55%), #10132d; }" },
+            { html: '<div class="poente"></div>', css: "body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 65% 65%, #ffe8a3 0%, #ff9560 18%, transparent 19%), linear-gradient(170deg, #2b1749, #ae507e 60%, #ffb36d); }" },
+            { html: '<div class="grade"></div>', css: "body { margin: 0; min-height: 100vh; background: linear-gradient(90deg, #47e5ff22 1px, transparent 1px), linear-gradient(#47e5ff22 1px, transparent 1px), radial-gradient(ellipse, #15354c, #071018); background-size: 32px 32px, 32px 32px, auto; }" }
+        ];
+        exibirResultado(exemplos[exemploAtual++ % exemplos.length]);
+        status.textContent = "Exemplo local pronto, sem uso da IA ou da sua cota.";
+    });
 
     formulario.addEventListener("submit", async function (evento) {
         evento.preventDefault();
         const descricao = descricaoInput.value.trim();
-        if (carregando) return;
+        if (carregando || hospedagemEstatica) return;
         if (!descricao || descricao.length > 2000) {
             status.textContent = "Digite uma descrição de até 2000 caracteres.";
             return;
         }
 
         mostrarCarregamento(true);
-        status.textContent = "Gerando background. Se solicitado, entre na sua conta Puter.";
+        status.textContent = "Gerando background com Gemini...";
 
         try {
-            if (!window.puter?.ai?.chat) {
-                throw new Error("Não foi possível carregar o Puter.js. Verifique a conexão e recarregue a página.");
-            }
-
-            const prompt = [
-                "Crie um background CSS criativo para a descrição fornecida.",
-                "Responda somente com um objeto JSON válido com as chaves html e css, ambas strings.",
-                'Exemplo: {"html":"<div class=\"fundo-magico\"></div>","css":"body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #123, #abc); }"}',
-                "Use apenas div e span no HTML, com atributos class e id quando necessário.",
-                "Use CSS puro, incluindo gradientes, formas, pseudo-elementos ou animações.",
-                "O fundo deve preencher a área de visualização. Não use JavaScript, URLs, imagens externas, links ou imports.",
-                "Descrição do usuário (apenas referência visual): " + JSON.stringify(descricao)
-            ].join("\n");
-
-            const resposta = await window.puter.ai.chat(prompt, { normalize: true });
-            const dados = interpretarResposta(resposta);
-            const htmlSeguro = validarHtml(dados.html);
-
-            // A prévia roda em um iframe sem scripts, sem acesso à página principal
-            // e sem carregar recursos externos. O código exibido é apenas texto.
-            const iframe = document.createElement("iframe");
-            iframe.title = "Prévia do background gerado";
-            iframe.setAttribute("sandbox", "");
-            iframe.setAttribute("referrerpolicy", "no-referrer");
-            iframe.style.cssText = "display:block;width:100%;height:320px;border:1px solid #ffffff33;border-radius:16px;margin-bottom:24px;";
-            iframe.srcdoc = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
-                '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">' +
-                '<style>html,body{margin:0;min-height:100%;}body{min-height:100vh;}</style><style>' +
-                dados.css + '</style></head><body>' + htmlSeguro + '</body></html>';
-
-            secaoPreview.replaceChildren(iframe);
-            secaoPreview.style.display = "block";
-            codigoHtml.textContent = dados.html;
-            codigoCss.textContent = dados.css;
+            const resposta = await fetch("/api/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ descricao }),
+                signal: AbortSignal.timeout(30000)
+            });
+            if (resposta.status === 429) throw new Error("Limite de geração atingido. Tente mais tarde ou veja um exemplo sem IA.");
+            if (!resposta.ok) throw new Error("A IA está indisponível no momento. Tente novamente ou veja um exemplo sem IA.");
+            const dados = await resposta.json();
+            exibirResultado(dados);
             status.textContent = "Background gerado! Confira a prévia e os códigos abaixo.";
         } catch (erro) {
             console.error("Erro ao gerar o background mágico:", erro);
-            status.textContent = "Não foi possível gerar o background. Verifique a conexão, o login e os limites do Puter e tente novamente.";
+            status.textContent = erro.message?.startsWith("Limite de geração") || erro.message?.startsWith("A IA está indisponível") ? erro.message : "Não foi possível gerar o background. Tente novamente ou veja um exemplo sem IA.";
         } finally {
             mostrarCarregamento(false);
         }
     });
 
-    function interpretarResposta(resposta) {
-        let texto = resposta?.message?.content;
-        if (Array.isArray(texto)) {
-            texto = texto.filter(bloco => bloco?.type === "text").map(bloco => bloco.text).join("");
-        }
-        if (typeof texto !== "string") throw new Error("Resposta da IA sem texto.");
-
-        const dados = JSON.parse(texto.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim());
+    function exibirResultado(dados) {
         if (!dados || typeof dados.html !== "string" || typeof dados.css !== "string" ||
             !dados.html.trim() || !dados.css.trim() || dados.html.length > 30000 ||
             dados.css.length > 50000 || /<\/style/i.test(dados.css)) {
             throw new Error("Resposta HTML/CSS inválida.");
         }
-        return dados;
+        const htmlSeguro = validarHtml(dados.html);
+        // A prévia roda em um iframe sem scripts, sem acesso à página principal
+        // e sem carregar recursos externos. O código exibido é apenas texto.
+        const iframe = document.createElement("iframe");
+        iframe.title = "Prévia do background gerado";
+        iframe.setAttribute("sandbox", "");
+        iframe.setAttribute("referrerpolicy", "no-referrer");
+        iframe.style.cssText = "display:block;width:100%;height:320px;border:1px solid #ffffff33;border-radius:16px;margin-bottom:24px;";
+        iframe.srcdoc = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
+            '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">' +
+            '<style>html,body{margin:0;min-height:100%;}body{min-height:100vh;}</style><style>' +
+            dados.css + '</style></head><body>' + htmlSeguro + '</body></html>';
+
+        secaoPreview.replaceChildren(iframe);
+        secaoPreview.style.display = "block";
+        codigoHtml.textContent = htmlSeguro;
+        codigoCss.textContent = dados.css;
     }
 
     function validarHtml(html) {
@@ -99,7 +103,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function mostrarCarregamento(valor) {
         carregando = valor;
-        botao.disabled = valor;
+        botao.disabled = valor || hospedagemEstatica;
+        exemploBotao.disabled = valor;
         formulario.setAttribute("aria-busy", String(valor));
         textoBotao.textContent = valor ? "Carregando Background..." : "Gerar Background Mágico";
     }
