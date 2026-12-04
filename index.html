@@ -30,12 +30,13 @@
         <section class="card main-card">
             <h2 class="card-header">Descreva o background que você deseja</h2>
             <form class="form-group">
-                <textarea rows="5" id="description"
+                <textarea rows="5" id="description" required maxlength="2000"
                     placeholder="Ex: Um gradiente azul suave que vai de azul claro ao azul escuro"></textarea>
-                    <button id="generate-btn" class="btn-magic">
+                    <button id="generate-btn" type="submit" class="btn-magic">
                         <span id="btn-text">Gerar Background Mágico</span>
                     </button>
             </form>
+            <p id="generation-status" role="status" aria-live="polite">A geração utiliza o Puter. Pode ser necessário entrar na sua conta.</p>
 
         </section>
         <section id="preview-section" class="preview-card"></section>
@@ -59,6 +60,7 @@
         </section>
     </main>
 
+    <script src="https://js.puter.com/v2/"></script>
     <script src="./SRC/js/index.js"></script>
 
 </body>
