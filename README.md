@@ -1,12 +1,12 @@
 # Fundo Mágico
 
-Aplicação web que transforma descrições em backgrounds criativos com inteligência artificial, com prévia e código HTML/CSS pronto para revisar e reutilizar.
+Aplicação web que transforma descrições em backgrounds criativos com inteligência artificial, aplicando o resultado diretamente ao fundo da própria página e exibindo o código HTML/CSS para reutilização.
 
 ## Demonstração
 
 **[Acessar Fundo Mágico](https://fundosmagico.netlify.app/)**
 
-Descreva o fundo, clique em **Gerar Background Mágico** e confira o resultado. Não é necessário criar conta para utilizar a demonstração. O botão **Ver exemplo sem IA** funciona mesmo se a cota gratuita estiver indisponível.
+Descreva o fundo, clique em **Gerar Background Mágico** e veja o próprio site mudar de fundo em tempo real. O fundo gerado é temporário: fica apenas no navegador daquela aba, não altera os arquivos do projeto, não é salvo pela aplicação e desaparece ao recarregar a página. Também é possível clicar em **Restaurar fundo original**. Não é necessário criar conta para utilizar a demonstração. O botão **Ver exemplo sem IA** funciona mesmo se a cota gratuita estiver indisponível.
 
 ## Tecnologias
 
@@ -21,11 +21,11 @@ Quando desenvolvi o Fundo Mágico, utilizei o n8n para intermediar a comunicaç�
 
 Ao revisar meus projetos para o portfólio, inicialmente optei pelo Puter.js para recuperar a funcionalidade. Depois, decidi migrar para a API oficial do Google Gemini utilizando Netlify Functions. Minha motivação foi melhorar a experiência de quem visita o projeto: agora a geração não exige que o visitante crie uma conta em outro serviço.
 
-Nessa nova etapa, passei a utilizar um backend serverless para fazer a comunicação com a IA e proteger a chave de API. Mantive a identidade visual original, a validação da resposta e a prévia isolada, acrescentei limites de requisições e exemplos que funcionam sem IA. O histórico das integrações anteriores permanece nos commits.
+Nessa nova etapa, passei a utilizar um backend serverless para fazer a comunicação com a IA e proteger a chave de API. Mantive a identidade visual original, a validação da resposta, os limites de requisições e os exemplos que funcionam sem IA. Ajustei a exibição para respeitar a proposta original: o HTML e o CSS gerados passam a compor o fundo do próprio site, em uma camada isolada atrás dos controles, sem janela de prévia separada. O histórico das integrações anteriores permanece nos commits.
 
 ## Arquitetura
 
-Navegador → POST /api/generate → Netlify Function → Google Gemini API → JSON (HTML e CSS) → prévia isolada.
+Navegador → POST /api/generate → Netlify Function → Google Gemini API → JSON (HTML e CSS) → fundo temporário da página (camada isolada sem scripts).
 
 A chave `GEMINI_API_KEY` é cadastrada como segredo nas variáveis de ambiente da Netlify, com acesso às Functions. Nunca deve ser incluída no Git ou no frontend. O modelo padrão é `gemini-3.5-flash-lite` e pode ser alterado com a variável opcional `GEMINI_MODEL`.
 
@@ -43,7 +43,7 @@ A antiga página GitHub Pages continua oferecendo exemplos e um link para a vers
 
 ## Estrutura
 
-- `index.html` e `SRC/`: interface, estilos e prévia.
+- `index.html` e `SRC/`: interface, estilos e fundo dinâmico.
 - `netlify/functions/generate.mjs`: integração segura com a API.
 - `netlify.toml`: configuração de deploy.
 - `scripts/build.mjs`: prepara exclusivamente os arquivos públicos.

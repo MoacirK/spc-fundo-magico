@@ -3,7 +3,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const descricaoInput = document.getElementById("description");
     const codigoHtml = document.getElementById("html-code");
     const codigoCss = document.getElementById("css-code");
-    const secaoPreview = document.getElementById("preview-section");
+    const fundoPagina = document.getElementById("generated-background");
+    const restaurarBotao = document.getElementById("reset-background");
     const botao = document.getElementById("generate-btn");
     const textoBotao = document.getElementById("btn-text");
     const status = document.getElementById("generation-status");
@@ -25,7 +26,18 @@ document.addEventListener("DOMContentLoaded", function () {
             { html: '<div class="grade"></div>', css: "body { margin: 0; min-height: 100vh; background: linear-gradient(90deg, #47e5ff22 1px, transparent 1px), linear-gradient(#47e5ff22 1px, transparent 1px), radial-gradient(ellipse, #15354c, #071018); background-size: 32px 32px, 32px 32px, auto; }" }
         ];
         exibirResultado(exemplos[exemploAtual++ % exemplos.length]);
-        status.textContent = "Exemplo local pronto, sem uso da IA ou da sua cota.";
+        status.textContent = "Exemplo aplicado ao fundo da página, sem uso da IA.";
+    });
+
+    restaurarBotao.addEventListener("click", function () {
+        if (carregando) return;
+        fundoPagina.replaceChildren();
+        fundoPagina.hidden = true;
+        document.body.classList.remove("has-generated-background");
+        restaurarBotao.hidden = true;
+        codigoHtml.textContent = "";
+        codigoCss.textContent = "";
+        status.textContent = "Fundo original restaurado.";
     });
 
     formulario.addEventListener("submit", async function (evento) {
@@ -51,7 +63,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!resposta.ok) throw new Error("A IA está indisponível no momento. Tente novamente ou veja um exemplo sem IA.");
             const dados = await resposta.json();
             exibirResultado(dados);
-            status.textContent = "Background gerado! Confira a prévia e os códigos abaixo.";
+            status.textContent = "Background aplicado à página! Confira os códigos abaixo.";
         } catch (erro) {
             console.error("Erro ao gerar o background mágico:", erro);
             status.textContent = erro.message?.startsWith("Limite de geração") || erro.message?.startsWith("A IA está indisponível") ? erro.message : "Não foi possível gerar o background. Tente novamente ou veja um exemplo sem IA.";
@@ -67,20 +79,24 @@ document.addEventListener("DOMContentLoaded", function () {
             throw new Error("Resposta HTML/CSS inválida.");
         }
         const htmlSeguro = validarHtml(dados.html);
-        // A prévia roda em um iframe sem scripts, sem acesso à página principal
-        // e sem carregar recursos externos. O código exibido é apenas texto.
+        // O iframe é a camada de fundo da própria página, não uma janela de prévia.
+        // O isolamento impede que o CSS da IA altere os controles ou carregue recursos externos.
         const iframe = document.createElement("iframe");
-        iframe.title = "Prévia do background gerado";
+        iframe.title = "Fundo decorativo gerado";
+        iframe.tabIndex = -1;
+        iframe.setAttribute("aria-hidden", "true");
         iframe.setAttribute("sandbox", "");
         iframe.setAttribute("referrerpolicy", "no-referrer");
-        iframe.style.cssText = "display:block;width:100%;height:320px;border:1px solid #ffffff33;border-radius:16px;margin-bottom:24px;";
+        
         iframe.srcdoc = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
             '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">' +
             '<style>html,body{margin:0;min-height:100%;}body{min-height:100vh;}</style><style>' +
             dados.css + '</style></head><body>' + htmlSeguro + '</body></html>';
 
-        secaoPreview.replaceChildren(iframe);
-        secaoPreview.style.display = "block";
+        fundoPagina.replaceChildren(iframe);
+        fundoPagina.hidden = false;
+        document.body.classList.add("has-generated-background");
+        restaurarBotao.hidden = false;
         codigoHtml.textContent = htmlSeguro;
         codigoCss.textContent = dados.css;
     }
@@ -105,6 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
         carregando = valor;
         botao.disabled = valor || hospedagemEstatica;
         exemploBotao.disabled = valor;
+        restaurarBotao.disabled = valor;
         formulario.setAttribute("aria-busy", String(valor));
         textoBotao.textContent = valor ? "Carregando Background..." : "Gerar Background Mágico";
     }

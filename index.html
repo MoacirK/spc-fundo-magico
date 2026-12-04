@@ -20,6 +20,7 @@
 </head>
 
 <body>
+    <div id="generated-background" aria-hidden="true" hidden></div>
     <header class="header">
         <h1>Fundo Mágico</h1>
         <p class="subtitle" >Transforme suas ideias em backgrounds incriveis com o poder da IA. Descreva o que você
@@ -37,11 +38,11 @@
                         <span id="btn-text">Gerar Background Mágico</span>
                     </button>
             </form>
-            <div class="demo-controls"><button type="button" id="example-btn">Ver exemplo sem IA</button> <a id="live-link" href="https://fundosmagico.netlify.app/" hidden>Abrir versão com IA</a></div>
+            <div class="demo-controls"><button type="button" id="example-btn">Ver exemplo sem IA</button> <button type="button" id="reset-background" hidden>Restaurar fundo original</button> <a id="live-link" href="https://fundosmagico.netlify.app/" hidden>Abrir versão com IA</a></div>
             <p id="generation-status" role="status" aria-live="polite">Geração com Google Gemini. Não informe dados pessoais ou confidenciais.</p>
 
         </section>
-        <section id="preview-section" class="preview-card"></section>
+        
         <section id="code-output" class="code-grid">
             <div class="card code-card">
                 <h3 class="code-title">
