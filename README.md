@@ -1,52 +1,80 @@
 # Fundo Mágico
 
-Aplicação web que transforma descrições em backgrounds criativos com inteligência artificial, aplicando o resultado diretamente ao fundo da própria página e exibindo o código HTML/CSS para reutilização.
+**English** | [Português (Brasil)](README.pt-BR.md)
 
-## Demonstração
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![Gemini API](https://img.shields.io/badge/Gemini_API-4285F4?style=flat-square&logo=googlegemini&logoColor=white) ![Netlify](https://img.shields.io/badge/Netlify-007D80?style=flat-square&logo=netlify&logoColor=white)
 
-**[Acessar Fundo Mágico](https://fundosmagico.netlify.app/)**
+An AI-powered web application that transforms text descriptions into creative backgrounds, applies the result directly to the website in real time, and displays reusable HTML and CSS.
 
-Descreva o fundo, clique em **Gerar Background Mágico** e veja o próprio site mudar de fundo em tempo real. O fundo gerado é temporário: fica apenas no navegador daquela aba, não altera os arquivos do projeto, não é salvo pela aplicação e desaparece ao recarregar a página. Também é possível clicar em **Restaurar fundo original**. Não é necessário criar conta para utilizar a demonstração. O botão **Ver exemplo sem IA** funciona mesmo se a cota gratuita estiver indisponível.
+## Live demo
 
-## Tecnologias
+**[Try Fundo Mágico](https://fundosmagico.netlify.app/)**
 
-- HTML5, CSS3 e JavaScript
+Describe a background, click **Gerar Background Mágico** (Generate Magic Background), and watch the website itself change. The generated background is temporary: it only exists in the current browser tab, does not modify project files, is not saved by the application, and disappears when the page is reloaded. You can also click **Restaurar fundo original** (Restore original background).
+
+No visitor account is required for the application. The **Ver exemplo sem IA** (View example without AI) button works even when the free AI quota is unavailable. The application interface is currently in Brazilian Portuguese.
+
+![Actual screenshot of Fundo Mágico with an aurora background applied to the page](docs/fundo-magico.png)
+
+*Screenshot of the application running in Chrome, using the built-in aurora example without consuming the AI quota.*
+
+## Features
+
+- Generate backgrounds from natural-language descriptions.
+- Apply backgrounds to the website itself in real time, without persistence across page reloads.
+- Display reusable HTML and CSS.
+- Restore the original background and explore local examples without AI.
+- Responsive interface and an isolated decorative layer that does not execute generated scripts.
+- Serverless integration with API key protection, validation, and rate limiting.
+
+## Technologies
+
+- HTML5, CSS3, and JavaScript
 - Google Gemini API (Gemini 3.5 Flash-Lite)
-- Netlify Functions (Node.js, backend serverless)
-- Git e GitHub
+- Netlify Functions (Node.js, serverless backend)
+- Git and GitHub
 
-## Evolução do projeto — dezembro de 2026
+## Project evolution — December 2026
 
-Quando desenvolvi o Fundo Mágico, utilizei o n8n para intermediar a comunicação com a inteligência artificial. Com o encerramento dos créditos da integração anterior, o webhook deixou de funcionar.
+When I first developed Fundo Mágico, I used n8n to handle communication with the AI. Once the credits for the original integration ran out, the webhook stopped working.
 
-Ao revisar meus projetos para o portfólio, inicialmente optei pelo Puter.js para recuperar a funcionalidade. Depois, decidi migrar para a API oficial do Google Gemini utilizando Netlify Functions. Minha motivação foi melhorar a experiência de quem visita o projeto: agora a geração não exige que o visitante crie uma conta em outro serviço.
+While reviewing my projects for my portfolio, I initially chose Puter.js to restore functionality. I then decided to migrate to the official Google Gemini API using Netlify Functions. My goal was to improve the visitor experience: generating a background no longer requires visitors to create an account with another service.
 
-Nessa nova etapa, passei a utilizar um backend serverless para fazer a comunicação com a IA e proteger a chave de API. Mantive a identidade visual original, a validação da resposta, os limites de requisições e os exemplos que funcionam sem IA. Ajustei a exibição para respeitar a proposta original: o HTML e o CSS gerados passam a compor o fundo do próprio site, em uma camada isolada atrás dos controles, sem janela de prévia separada. O histórico das integrações anteriores permanece nos commits.
+In this new phase, I introduced a serverless backend to communicate with the AI and protect the API key. I kept the original visual identity, response validation, request limits, and examples that work without AI. I adjusted the rendering to preserve the original concept: the generated HTML and CSS become the background of the website itself, in an isolated layer behind the controls rather than a separate preview window. The previous integrations remain part of the Git history.
 
-## Arquitetura
+## Architecture
 
-Navegador → POST /api/generate → Netlify Function → Google Gemini API → JSON (HTML e CSS) → fundo temporário da página (camada isolada sem scripts).
+Browser → POST /api/generate → Netlify Function → Google Gemini API → JSON (HTML and CSS) → temporary page background (isolated, script-free layer).
 
-A chave `GEMINI_API_KEY` é cadastrada como segredo nas variáveis de ambiente da Netlify, com acesso às Functions. Nunca deve ser incluída no Git ou no frontend. O modelo padrão é `gemini-3.5-flash-lite` e pode ser alterado com a variável opcional `GEMINI_MODEL`.
+The `GEMINI_API_KEY` is stored as a secret in Netlify's environment variables with access to Functions. It must never be included in Git or frontend code. The default model is `gemini-3.5-flash-lite` and can be changed using the optional `GEMINI_MODEL` environment variable.
 
-O limite de três solicitações por minuto por IP e domínio reduz abuso, mas não é um limite global de consumo. O Google e a Netlify possuem cotas próprias; os níveis gratuitos podem mudar. As descrições são enviadas ao Google e podem ser utilizadas para melhorar seus serviços no nível gratuito. Não envie informações pessoais ou confidenciais.
+The limit of three requests per minute per IP and domain helps reduce abuse, but is not a global usage cap. Google and Netlify have their own quotas, and free tiers may change. Descriptions are sent to Google and may be used to improve its services on the free tier. Do not submit personal or confidential information.
 
-## Desenvolvimento local
+## Local development
 
-Requisitos: Node.js 22 e uma chave própria da Gemini API para geração real.
+Requirements: Node.js 22 and your own Gemini API key for real AI generation.
 
-- Execute `node --test tests/generate.test.mjs` para testar o backend com respostas simuladas (sem gastar cota).
-- Execute `node scripts/build.mjs` para preparar a pasta estática `public/`.
-- Para executar o backend localmente, configure `GEMINI_API_KEY` no ambiente local (nunca no Git) e use `npx netlify-cli dev`. Para apenas visualizar a interface e os exemplos sem IA, use `python3 -m http.server 8000`.
+Clone the repository:
 
-A antiga página GitHub Pages continua oferecendo exemplos e um link para a versão Netlify, pois não executa funções serverless.
+```bash
+git clone https://github.com/MoacirK/spc-fundo-magico.git
+cd spc-fundo-magico
+```
 
-## Estrutura
+- Run `node --test tests/generate.test.mjs` to test the backend using mocked responses without consuming the AI quota.
+- Run `node scripts/build.mjs` to prepare the static `public/` directory.
+- To run the backend locally, configure `GEMINI_API_KEY` in your local environment (never in Git) and use `npx netlify-cli dev`. To view the interface and built-in examples without AI, run `python3 -m http.server 8000`.
 
-- `index.html` e `SRC/`: interface, estilos e fundo dinâmico.
-- `netlify/functions/generate.mjs`: integração segura com a API.
-- `netlify.toml`: configuração de deploy.
-- `scripts/build.mjs`: prepara exclusivamente os arquivos públicos.
-- `tests/generate.test.mjs`: testes automatizados.
+The original GitHub Pages site continues to offer local examples and a link to the Netlify version because GitHub Pages does not run serverless functions.
 
-Revise o código HTML e CSS gerado antes de utilizá-lo em outros projetos.
+## Project structure
+
+- `index.html` and `SRC/`: interface, styles, and dynamic background.
+- `netlify/functions/generate.mjs`: secure API integration.
+- `netlify.toml`: deployment configuration.
+- `scripts/build.mjs`: prepares only the public files.
+- `tests/generate.test.mjs`: automated tests.
+- `docs/fundo-magico.png`: application screenshot.
+- `README.md` and `README.pt-BR.md`: English and Brazilian Portuguese documentation.
+
+Review the generated HTML and CSS before using them in other projects.
