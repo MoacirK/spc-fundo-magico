@@ -2,7 +2,7 @@
 
 **English** | [Português (Brasil)](README.pt-BR.md)
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![Gemini API](https://img.shields.io/badge/Gemini_API-4285F4?style=flat-square&logo=googlegemini&logoColor=white) ![Netlify](https://img.shields.io/badge/Netlify-007D80?style=flat-square&logo=netlify&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![Gemini API](https://img.shields.io/badge/Gemini_API-4285F4?style=flat-square&logo=googlegemini&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 
 An AI-powered web application that transforms text descriptions into creative backgrounds, applies the result directly to the website in real time, and displays reusable HTML and CSS.
 
@@ -10,7 +10,7 @@ An AI-powered web application that transforms text descriptions into creative ba
 
 **[Try Fundo Mágico](https://fundomagico.moacirk.com.br/)**
 
-The main demo is hosted on Vercel. The [previous version on Netlify](https://fundosmagico.netlify.app/) remains online.
+The demo is hosted on Vercel.
 
 Describe a background, click **Gerar Background Mágico** (Generate Magic Background), and watch the website itself change. The generated background is temporary: it only exists in the current browser tab, does not modify project files, is not saved by the application, and disappears when the page is reloaded. You can also click **Restaurar fundo original** (Restore original background).
 
@@ -33,14 +33,14 @@ No visitor account is required for the application. The **Ver exemplo sem IA** (
 
 - HTML5, CSS3, and JavaScript
 - Google Gemini API (Gemini 3.5 Flash-Lite)
-- Vercel Functions and Netlify Functions (Node.js, serverless backend)
+- Vercel Functions (Node.js, serverless backend)
 - Git and GitHub
 
 ## Project evolution — December 2026
 
 When I first developed Fundo Mágico, I used n8n to handle communication with the AI. Once the credits for the original integration ran out, the webhook stopped working.
 
-While reviewing my projects for my portfolio, I initially chose Puter.js to restore functionality. I then decided to migrate to the official Google Gemini API using Netlify Functions. My goal was to improve the visitor experience: generating a background no longer requires visitors to create an account with another service.
+While reviewing my projects for my portfolio, I initially chose Puter.js to restore functionality. I then decided to migrate to the official Google Gemini API using a serverless backend, now hosted on Vercel. My goal was to improve the visitor experience: generating a background no longer requires visitors to create an account with another service.
 
 In this new phase, I introduced a serverless backend to communicate with the AI and protect the API key. I kept the original visual identity, response validation, request limits, and examples that work without AI. I adjusted the rendering to preserve the original concept: the generated HTML and CSS become the background of the website itself, in an isolated layer behind the controls rather than a separate preview window. The previous integrations remain part of the Git history.
 
@@ -65,16 +65,15 @@ cd spc-fundo-magico
 
 - Run `node --test tests/generate.test.mjs` to test the backend using mocked responses without consuming the AI quota.
 - Run `node scripts/build.mjs` to prepare the static `public/` directory.
-- To run the backend locally, configure `GEMINI_API_KEY` in your local environment (never in Git) and use `npx netlify-cli dev`. To view the interface and built-in examples without AI, run `python3 -m http.server 8000`.
+- To run the backend locally, configure `GEMINI_API_KEY` in your local environment (never in Git) and use `npx vercel dev`. To view the interface and built-in examples without AI, run `python3 -m http.server 8000`.
 
-The original GitHub Pages site continues to offer local examples and a link to the Netlify version because GitHub Pages does not run serverless functions.
+The original GitHub Pages site continues to offer local examples and a link to the online version because GitHub Pages does not run serverless functions.
 
 ## Project structure
 
 - `index.html` and `SRC/`: interface, styles, and dynamic background.
-- `netlify/functions/generate.mjs`: main backend logic and secure API integration, used by Netlify.
-- `api/generate.mjs` and `vercel.json`: Vercel adapter that reuses the same logic, and deployment configuration.
-- `netlify.toml`: Netlify deployment configuration.
+- `lib/generate.mjs`: main backend logic and secure API integration.
+- `api/generate.mjs` and `vercel.json`: Vercel function that exposes that logic, and deployment configuration.
 - `scripts/build.mjs`: prepares only the public files.
 - `tests/generate.test.mjs`: automated tests.
 - `docs/fundo-magico.png`: application screenshot.

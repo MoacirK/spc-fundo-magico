@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (hospedagemEstatica) {
         linkOnline.hidden = false;
         botao.disabled = true;
-        status.textContent = "A geração por IA está na Netlify. Abra a versão com IA ou teste um exemplo local.";
+        status.textContent = "A geração por IA está na versão online. Abra a versão com IA ou teste um exemplo local.";
     }
     exemploBotao.addEventListener("click", function () {
         if (carregando) return;

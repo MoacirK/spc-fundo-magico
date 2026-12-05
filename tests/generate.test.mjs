@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { criarHandler, config } from "../netlify/functions/generate.mjs";
+import { criarHandler } from "../lib/generate.mjs";
 
 const exemplo = { html: '<div class="fundo"></div>', css: "body{background:blue}" };
-const url = "https://fundosmagico.netlify.app/api/generate";
+const url = "https://fundomagico.moacirk.com.br/api/generate";
 const requisicao = (body = { descricao: "céu azul" }, extras = {}) => new Request(url, {
     method: "POST", headers: { "Content-Type": "application/json", Origin: new URL(url).origin },
     body: JSON.stringify(body), ...extras
@@ -41,4 +41,3 @@ test("CSS que fecha a tag style rejeitado", async () => {
     assert.equal(r.status, 502);
 });
 test("timeout tratado", async () => assert.equal((await handler(async () => { throw Object.assign(new Error("timeout"), { name: "TimeoutError" }); })(requisicao())).status, 504));
-test("rate limit por IP e domínio configurado", () => assert.deepEqual(config.rateLimit, { windowLimit: 3, windowSize: 60, aggregateBy: ["ip", "domain"] }));

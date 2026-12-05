@@ -1,4 +1,4 @@
-import gerar from "../netlify/functions/generate.mjs";
+import gerar from "../lib/generate.mjs";
 
 export default {
     fetch(request) {
