@@ -8,7 +8,7 @@ Aplicação web que transforma descrições em backgrounds criativos com intelig
 
 ## Demonstração
 
-**[Acessar Fundo Mágico](https://fundosmagico.netlify.app/)**
+**[Acessar Fundo Mágico](https://fundomagico-ashen.vercel.app/)**
 
 Descreva o fundo, clique em **Gerar Background Mágico** e veja o próprio site mudar de fundo em tempo real. O fundo gerado é temporário: fica apenas no navegador daquela aba, não altera os arquivos do projeto, não é salvo pela aplicação e desaparece ao recarregar a página. Também é possível clicar em **Restaurar fundo original**. Não é necessário criar conta para utilizar a demonstração. O botão **Ver exemplo sem IA** funciona mesmo se a cota gratuita estiver indisponível.
 
@@ -29,7 +29,7 @@ Descreva o fundo, clique em **Gerar Background Mágico** e veja o próprio site 
 
 - HTML5, CSS3 e JavaScript
 - Google Gemini API (Gemini 3.5 Flash-Lite)
-- Netlify Functions (Node.js, backend serverless)
+- Vercel Functions e Netlify Functions (Node.js, backend serverless)
 - Git e GitHub
 
 ## Evolução do projeto — dezembro de 2026
@@ -42,11 +42,11 @@ Nessa nova etapa, passei a utilizar um backend serverless para fazer a comunica�
 
 ## Arquitetura
 
-Navegador → POST /api/generate → Netlify Function → Google Gemini API → JSON (HTML e CSS) → fundo temporário da página (camada isolada sem scripts).
+Navegador → POST /api/generate → Vercel Function → Google Gemini API → JSON (HTML e CSS) → fundo temporário da página (camada isolada sem scripts).
 
-A chave `GEMINI_API_KEY` é cadastrada como segredo nas variáveis de ambiente da Netlify, com acesso às Functions. Nunca deve ser incluída no Git ou no frontend. O modelo padrão é `gemini-3.5-flash-lite` e pode ser alterado com a variável opcional `GEMINI_MODEL`.
+A chave `GEMINI_API_KEY` é cadastrada como segredo nas variáveis de ambiente da Vercel, com acesso às Functions. Nunca deve ser incluída no Git ou no frontend. O modelo padrão é `gemini-3.5-flash-lite` e pode ser alterado com a variável opcional `GEMINI_MODEL`.
 
-O limite de três solicitações por minuto por IP e domínio reduz abuso, mas não é um limite global de consumo. O Google e a Netlify possuem cotas próprias; os níveis gratuitos podem mudar. As descrições são enviadas ao Google e podem ser utilizadas para melhorar seus serviços no nível gratuito. Não envie informações pessoais ou confidenciais.
+O limite de três solicitações por minuto por IP na Vercel reduz abuso, mas não é um limite global de consumo. O Google e as plataformas de hospedagem possuem cotas próprias; os níveis gratuitos podem mudar. As descrições são enviadas ao Google e podem ser utilizadas para melhorar seus serviços no nível gratuito. Não envie informações pessoais ou confidenciais.
 
 ## Desenvolvimento local
 
@@ -63,7 +63,8 @@ A antiga página GitHub Pages continua oferecendo exemplos e um link para a vers
 
 - `index.html` e `SRC/`: interface, estilos e fundo dinâmico.
 - `netlify/functions/generate.mjs`: integração segura com a API.
-- `netlify.toml`: configuração de deploy.
+- `api/generate.mjs` e `vercel.json`: função e configuração de deploy da Vercel.
+- `netlify.toml`: configuração de deploy da Netlify.
 - `scripts/build.mjs`: prepara exclusivamente os arquivos públicos.
 - `tests/generate.test.mjs`: testes automatizados.
 - `docs/fundo-magico.png`: captura da aplicação.
