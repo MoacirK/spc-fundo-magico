@@ -8,7 +8,7 @@ An AI-powered web application that transforms text descriptions into creative ba
 
 ## Live demo
 
-**[Try Fundo Mágico](https://fundosmagico.netlify.app/)**
+**[Try Fundo Mágico](https://fundomagico-ashen.vercel.app/)**
 
 Describe a background, click **Gerar Background Mágico** (Generate Magic Background), and watch the website itself change. The generated background is temporary: it only exists in the current browser tab, does not modify project files, is not saved by the application, and disappears when the page is reloaded. You can also click **Restaurar fundo original** (Restore original background).
 
@@ -31,7 +31,7 @@ No visitor account is required for the application. The **Ver exemplo sem IA** (
 
 - HTML5, CSS3, and JavaScript
 - Google Gemini API (Gemini 3.5 Flash-Lite)
-- Netlify Functions (Node.js, serverless backend)
+- Vercel Functions and Netlify Functions (Node.js, serverless backend)
 - Git and GitHub
 
 ## Project evolution — December 2026
@@ -44,11 +44,11 @@ In this new phase, I introduced a serverless backend to communicate with the AI 
 
 ## Architecture
 
-Browser → POST /api/generate → Netlify Function → Google Gemini API → JSON (HTML and CSS) → temporary page background (isolated, script-free layer).
+Browser → POST /api/generate → Vercel Function → Google Gemini API → JSON (HTML and CSS) → temporary page background (isolated, script-free layer).
 
-The `GEMINI_API_KEY` is stored as a secret in Netlify's environment variables with access to Functions. It must never be included in Git or frontend code. The default model is `gemini-3.5-flash-lite` and can be changed using the optional `GEMINI_MODEL` environment variable.
+The `GEMINI_API_KEY` is stored as a secret in Vercel's environment variables with access to Functions. It must never be included in Git or frontend code. The default model is `gemini-3.5-flash-lite` and can be changed using the optional `GEMINI_MODEL` environment variable.
 
-The limit of three requests per minute per IP and domain helps reduce abuse, but is not a global usage cap. Google and Netlify have their own quotas, and free tiers may change. Descriptions are sent to Google and may be used to improve its services on the free tier. Do not submit personal or confidential information.
+The limit of three requests per minute per IP on Vercel helps reduce abuse, but is not a global usage cap. Google and hosting providers have their own quotas, and free tiers may change. Descriptions are sent to Google and may be used to improve its services on the free tier. Do not submit personal or confidential information.
 
 ## Local development
 
@@ -71,7 +71,8 @@ The original GitHub Pages site continues to offer local examples and a link to t
 
 - `index.html` and `SRC/`: interface, styles, and dynamic background.
 - `netlify/functions/generate.mjs`: secure API integration.
-- `netlify.toml`: deployment configuration.
+- `api/generate.mjs` and `vercel.json`: Vercel function and deployment configuration.
+- `netlify.toml`: Netlify deployment configuration.
 - `scripts/build.mjs`: prepares only the public files.
 - `tests/generate.test.mjs`: automated tests.
 - `docs/fundo-magico.png`: application screenshot.
