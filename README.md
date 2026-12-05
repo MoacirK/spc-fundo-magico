@@ -8,7 +8,9 @@ An AI-powered web application that transforms text descriptions into creative ba
 
 ## Live demo
 
-**[Try Fundo Mágico](https://fundomagico-ashen.vercel.app/)**
+**[Try Fundo Mágico](https://fundomagico.moacirk.com.br/)**
+
+The main demo is hosted on Vercel. The [previous version on Netlify](https://fundosmagico.netlify.app/) remains online.
 
 Describe a background, click **Gerar Background Mágico** (Generate Magic Background), and watch the website itself change. The generated background is temporary: it only exists in the current browser tab, does not modify project files, is not saved by the application, and disappears when the page is reloaded. You can also click **Restaurar fundo original** (Restore original background).
 
@@ -70,8 +72,8 @@ The original GitHub Pages site continues to offer local examples and a link to t
 ## Project structure
 
 - `index.html` and `SRC/`: interface, styles, and dynamic background.
-- `netlify/functions/generate.mjs`: secure API integration.
-- `api/generate.mjs` and `vercel.json`: Vercel function and deployment configuration.
+- `netlify/functions/generate.mjs`: main backend logic and secure API integration, used by Netlify.
+- `api/generate.mjs` and `vercel.json`: Vercel adapter that reuses the same logic, and deployment configuration.
 - `netlify.toml`: Netlify deployment configuration.
 - `scripts/build.mjs`: prepares only the public files.
 - `tests/generate.test.mjs`: automated tests.

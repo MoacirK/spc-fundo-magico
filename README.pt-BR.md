@@ -8,7 +8,9 @@ Aplicação web que transforma descrições em backgrounds criativos com intelig
 
 ## Demonstração
 
-**[Acessar Fundo Mágico](https://fundomagico-ashen.vercel.app/)**
+**[Acessar Fundo Mágico](https://fundomagico.moacirk.com.br/)**
+
+A demonstração principal está hospedada na Vercel. A [versão anterior na Netlify](https://fundosmagico.netlify.app/) continua no ar.
 
 Descreva o fundo, clique em **Gerar Background Mágico** e veja o próprio site mudar de fundo em tempo real. O fundo gerado é temporário: fica apenas no navegador daquela aba, não altera os arquivos do projeto, não é salvo pela aplicação e desaparece ao recarregar a página. Também é possível clicar em **Restaurar fundo original**. Não é necessário criar conta para utilizar a demonstração. O botão **Ver exemplo sem IA** funciona mesmo se a cota gratuita estiver indisponível.
 
@@ -62,8 +64,8 @@ A antiga página GitHub Pages continua oferecendo exemplos e um link para a vers
 ## Estrutura
 
 - `index.html` e `SRC/`: interface, estilos e fundo dinâmico.
-- `netlify/functions/generate.mjs`: integração segura com a API.
-- `api/generate.mjs` e `vercel.json`: função e configuração de deploy da Vercel.
+- `netlify/functions/generate.mjs`: lógica principal do backend e integração segura com a API, usada pela Netlify.
+- `api/generate.mjs` e `vercel.json`: adaptador da Vercel que reutiliza a mesma lógica e configuração de deploy.
 - `netlify.toml`: configuração de deploy da Netlify.
 - `scripts/build.mjs`: prepara exclusivamente os arquivos públicos.
 - `tests/generate.test.mjs`: testes automatizados.
